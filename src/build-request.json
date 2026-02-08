@@ -1,0 +1,218 @@
+{
+  "kind": "build_request",
+  "title": "Air New Zealand-themed role-based virtual airline management system with points, booking, crew ops, and passenger helpdesk",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement role-based user accounts and authentication suitable for the Internet Computer: passengers can self-register; the very first registered user bootstraps as a staff/admin user; staff can create additional staff/crew accounts (pilot, cabin crew, ground crew). Enforce that passengers cannot self-assign elevated roles or access staff/crew-only data or pages.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "The first staff member is created during the initial registration (bootstrap), and subsequent staff members can create crew accounts—including pilots, cabin crew, and ground crew—via the staff dashboard.",
+          "The system enforces role-based access, so passengers cannot assign themselves elevated roles or access staff pages."
+        ]
+      },
+      "acceptanceCriteria": [
+        "First ever registration results in a staff/admin account; subsequent registrations default to passenger accounts unless created by staff.",
+        "Backend authorization checks exist for all privileged operations (create flights, create crew, assign crew, award points, view staff-only lists).",
+        "Frontend routes are protected/guarded so passengers cannot navigate to staff/crew dashboards; direct URL access is blocked with a redirect.",
+        "Crew users cannot access staff-only operations (e.g., cannot create users or award points)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Create role-based dashboards and navigation flows: passenger dashboard (browse flights, book using points, view bookings), staff dashboard (manage flights, manage users/crew, assign crew, manage points, view helpdesk), and crew dashboard (view assigned flights and flight plans). Implement post-login redirect to the correct dashboard based on role.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "the frontend redirects users to dashboards based on their role."
+        ]
+      },
+      "acceptanceCriteria": [
+        "On successful login, users are redirected to Passenger/Staff/Crew dashboard based on their stored role.",
+        "Each dashboard contains a clear navigation sidebar/topbar appropriate to the role.",
+        "Unauthorized access attempts show an English error message and redirect to a safe page (e.g., user’s dashboard or login)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Implement flights management: staff can create, edit, publish/unpublish, and cancel flights with fields including flight number, origin, destination, departure/arrival time, aircraft (text), seat capacity, and a flight plan/briefing section. Public/passengers can browse published flights with search/filter (e.g., route, date).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Staff can also create and manage flights, assigning the appropriate crew to each flight.",
+          "a passenger registers → logs in → sees available flights"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Staff can create/edit/cancel flights and toggle whether a flight is visible to passengers.",
+        "Passengers can browse only published and non-cancelled flights.",
+        "Flight list supports basic filtering (route and/or date) and shows remaining seats.",
+        "Flight plan/briefing content is stored and retrievable for assigned crew to review."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Implement booking with points: passengers can book seats on published flights, paying from their points balance; validate sufficient points and seat availability; generate a booking record and decrement remaining capacity; allow passengers to view their booking history and booking details.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "book seats using points",
+          "a passenger registers → logs in → sees available flights → books flights using points"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Booking fails with a clear English message if points are insufficient or the flight is full/cancelled/unpublished.",
+        "On successful booking, points are deducted and a booking record is created and visible in the passenger dashboard.",
+        "Seats remaining decreases appropriately and cannot go below zero even under repeated attempts.",
+        "Passengers can view a list of their bookings and open a booking detail view."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Implement a staff-controlled points system that replaces/augments Discord activity points: staff can manually adjust points per member (add/subtract with a required reason), and can run a monthly points push (bulk award) that applies a configured amount to selected users or all passengers. Track a points ledger/audit trail for changes (who changed, when, amount, reason, method: manual/monthly).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "make a way rather than getting points from discord tha admin staff may able to push it as month and manually for every member"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Staff UI supports searching/selecting users and applying manual point adjustments with required reason text.",
+        "Staff UI supports a monthly/bulk award flow with confirmation and summary of affected users and total points granted.",
+        "Backend stores an immutable audit record for each points change and exposes it to staff for review.",
+        "Passengers can view their current points balance (and optionally a read-only history list)."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Implement crew assignment: staff can assign pilots/cabin/ground crew users to flights (by role); crew members can log in and view only flights they are assigned to, including the flight plan/briefing content.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Staff can also create and manage flights, assigning the appropriate crew to each flight. Pilots and other crew log in to view their assigned flights and review flight plans."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Staff can assign/remove crew for a flight, and assignments are persisted.",
+        "Assignment UI prevents assigning users whose role is incompatible (e.g., passenger cannot be assigned as pilot).",
+        "Crew dashboard lists assigned flights and allows opening a flight details page with the flight plan/briefing.",
+        "Crew cannot view other crew members’ private account info beyond what is necessary for the roster display (if shown)."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Add a passenger helpdesk (ticketing) module: passengers can create support tickets (category, subject, description) and see their ticket list/status; staff can view all tickets, reply, and set status (open/pending/closed). Include an internal comment/reply thread per ticket with timestamps and author role.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "add a helpdesk for passengers"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Passengers can create a ticket and view only their own tickets and ticket thread.",
+        "Staff can view all tickets, filter by status, and reply; passengers can reply to their own tickets.",
+        "Ticket status changes are persisted and visible to the passenger.",
+        "All ticket and reply text is displayed in English UI labels and messages."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Apply a cohesive, professional Air New Zealand-inspired visual theme (black-forward but not fully black): use dark neutrals, generous whitespace, high-contrast typography, and subtle fern-inspired accents/patterns; ensure consistent styling across all pages and components; ensure accessibility (readable contrast) and polished UI states (loading, empty, error).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "make this website for air new zealand make it black which is theme for air new zealand",
+          "make it proffesional very nice ui and air new zealand themed and dont make it fully black"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All primary screens (auth, passenger, staff, crew, helpdesk) follow one consistent theme and component style.",
+        "Theme is predominantly dark but uses lighter panels/sections so it is not “fully black”.",
+        "Buttons, forms, tables, and cards have consistent spacing, typography, and hover/focus styles.",
+        "App includes clearly designed empty states and error states with non-technical English messages."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Implement robust error handling and validation to ensure “no errors” in normal use: validate all form inputs, show user-friendly English error messages, handle loading states for all network calls, and prevent unauthorized operations from silently failing.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "and no errors give me full working code of the things i want"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All create/edit flows (users, flights, bookings, points, tickets) validate required fields and show inline errors.",
+        "API failures show a non-crashing error UI and allow retry where appropriate.",
+        "Unauthorized API calls return a clear authorization error; frontend redirects or blocks actions appropriately.",
+        "No blank pages on navigation; app always renders a valid screen with loading/error/empty handling."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must be implemented as a single Motoko actor in backend/main.mo (no additional backend services).",
+    "Only Internet Identity is supported for authentication on this platform; do not integrate third-party auth providers.",
+    "The user requested JWT-based security, but JWT issuance/verification is not a supported/necessary pattern on the Internet Computer in this template; implement secure role-based authorization using Internet Identity principals and backend authorization checks instead.",
+    "Do not edit files under frontend/src/components/ui or other immutable paths listed by the platform; compose them from outside those directories.",
+    "Use English for all user-facing UI text and messages."
+  ],
+  "nonGoals": [
+    "Discord integration for earning points (replaced by staff-controlled monthly/manual awarding).",
+    "Payments with real currency (Stripe) or external payment processors.",
+    "Real-time chat or WebSocket-based helpdesk messaging; helpdesk is asynchronous ticketing only.",
+    "Mobile app (React Native) implementation."
+  ],
+  "imageRequirements": {
+    "required": [
+      "Air New Zealand-inspired fern motif background pattern, subtle and dark (fern-pattern.dim_2048x2048.png)",
+      "Minimal black-forward airline-style app logo mark (airnz-style-mark.dim_512x512.png)",
+      "Wide dashboard hero/banner with dark neutral palette and fern accents (dashboard-hero.dim_1600x600.png)"
+    ],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [
+      "Build an Air New Zealand-themed virtual airline management system with role-based access (passengers, staff, crew), points-based bookings, flight/crew management, and a passenger helpdesk."
+    ],
+    "goalsToRemove": [],
+    "preferencesToAdd": [
+      "Prefer a professional Air New Zealand-inspired dark theme (black-forward but not fully black) with subtle fern accents and high contrast."
+    ],
+    "preferencesToRemove": [],
+    "miscToAdd": [
+      "Replace Discord-earned points with staff-controlled monthly and manual point awarding, with audit trail."
+    ],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

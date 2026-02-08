@@ -1,0 +1,439 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Air New Zealand-themed virtual airline management system (frontend)",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Add Internet Identity login, profile setup, and role-guarded UI so passengers cannot access staff/crew pages or self-assign elevated roles.",
+      "acceptanceCriteria": [
+        "First ever registration results in a staff/admin account; subsequent registrations default to passenger accounts unless created by staff.",
+        "Backend authorization checks exist for all privileged operations (create flights, create crew, assign crew, award points, view staff-only lists).",
+        "Frontend routes are protected/guarded so passengers cannot navigate to staff/crew dashboards; direct URL access is blocked with a redirect.",
+        "Crew users cannot access staff-only operations (e.g., cannot create users or award points)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the app shell and top-level routing that requires authentication before accessing app data, reads the caller role, and redirects to the correct dashboard. Use the selected authorization component’s frontend guidance for Internet Identity login state, role checks, and handling authorization errors. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useCurrentUser.ts",
+          "operation": "create",
+          "description": "Add a hook that composes useInternetIdentity + useActor + getCallerUserRole/getCallerUserProfile to expose: isAuthenticated, role, profile, and derived booleans (isPassenger/isStaff/isCrew). Use the selected authorization component’s recommended pattern to avoid profile-setup modal flash. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/ProfileSetupModal.tsx",
+          "operation": "create",
+          "description": "Create a modal/dialog that prompts for a display name on first login and saves it using saveCallerUserProfile. Ensure it only appears when authenticated and the profile query has resolved to null. Use the selected authorization component guidance. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/RoleGuard.tsx",
+          "operation": "create",
+          "description": "Create a route/page guard wrapper that blocks rendering for insufficient roles, shows an English error message, and redirects to a safe page (login or the user’s dashboard). Use the selected authorization component guidance for AccessDenied-style UX. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/LoginButton.tsx",
+          "operation": "create",
+          "description": "Create a login/logout button using the existing useInternetIdentity hook; ensure logout clears React Query cache and any app-local cached state. Use the selected authorization component’s Login Component guidance. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/LoginPage.tsx",
+          "operation": "create",
+          "description": "Create a login page that explains Internet Identity sign-in in English, renders LoginButton, and handles login errors with friendly messaging (no technical stack traces)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Implement role-based dashboards (passenger/staff/crew) with navigation and post-login redirect based on stored role.",
+      "acceptanceCriteria": [
+        "On successful login, users are redirected to Passenger/Staff/Crew dashboard based on their stored role.",
+        "Each dashboard contains a clear navigation sidebar/topbar appropriate to the role.",
+        "Unauthorized access attempts show an English error message and redirect to a safe page (e.g., user’s dashboard or login)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/routes.tsx",
+          "operation": "create",
+          "description": "Define the route map for passenger, staff, and crew areas (including nested pages for flights, bookings, points, and helpdesk) and apply RoleGuard to protect each section."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "create",
+          "description": "Create a shared layout with topbar (logo + LoginButton + current user name/points) and a role-aware sidebar. Ensure consistent spacing, typography, and accessible focus states."
+        },
+        {
+          "path": "frontend/src/components/layout/RoleNav.tsx",
+          "operation": "create",
+          "description": "Create a navigation component that renders different nav links for passenger/staff/crew roles and hides staff-only links from passengers and crew."
+        },
+        {
+          "path": "frontend/src/pages/passenger/PassengerDashboard.tsx",
+          "operation": "create",
+          "description": "Create the passenger dashboard landing page with quick links to Browse Flights and My Bookings, and a points balance summary."
+        },
+        {
+          "path": "frontend/src/pages/staff/StaffDashboard.tsx",
+          "operation": "create",
+          "description": "Create the staff dashboard landing page with navigation to flight management, user/crew management, points management, crew assignment, and helpdesk."
+        },
+        {
+          "path": "frontend/src/pages/crew/CrewDashboard.tsx",
+          "operation": "create",
+          "description": "Create the crew dashboard landing page listing assigned flights (and placeholders where backend capability is required) and access to flight briefing details."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire routes.tsx into the app, implement post-login redirect logic based on the caller role (and crew subtype where applicable), and ensure direct URL access to unauthorized routes redirects safely with an English message."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Build flight browsing for passengers and flight management UI for staff, including flight briefing content and basic search/filter for published flights.",
+      "acceptanceCriteria": [
+        "Staff can create/edit/cancel flights and toggle whether a flight is visible to passengers.",
+        "Passengers can browse only published and non-cancelled flights.",
+        "Flight list supports basic filtering (route and/or date) and shows remaining seats.",
+        "Flight plan/briefing content is stored and retrievable for assigned crew to review."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useFlights.ts",
+          "operation": "create",
+          "description": "Add React Query hooks for loading flights and a single flight detail, plus mutations for staff flight create/edit/status changes (calling the backend capability). Ensure errors are surfaced as user-friendly English messages."
+        },
+        {
+          "path": "frontend/src/pages/passenger/FlightsBrowsePage.tsx",
+          "operation": "create",
+          "description": "Create passenger flight browsing page with search/filter (route and date), a results table/cards view, and remaining seats display. Ensure only published/non-cancelled flights are shown (and handle backend-side enforcement gracefully)."
+        },
+        {
+          "path": "frontend/src/pages/passenger/FlightDetailsPage.tsx",
+          "operation": "create",
+          "description": "Create a passenger flight details view (times, aircraft, seats remaining) with a clear call-to-action to book with points and graceful handling for unpublished/cancelled flights."
+        },
+        {
+          "path": "frontend/src/pages/staff/FlightsManagePage.tsx",
+          "operation": "create",
+          "description": "Create staff flight management list with actions to create, edit, publish/unpublish, and cancel flights; include briefing editor field in create/edit. Ensure guarded access and clear empty/error states."
+        },
+        {
+          "path": "frontend/src/components/flights/FlightForm.tsx",
+          "operation": "create",
+          "description": "Create a reusable flight form (flight number, origin, destination, departure/arrival time, aircraft, capacity, briefing). Include validation and inline English error messages."
+        },
+        {
+          "path": "frontend/src/pages/crew/CrewFlightBriefingPage.tsx",
+          "operation": "create",
+          "description": "Create a crew-facing flight details/briefing page that renders the flight plan/briefing content for assigned flights only (UI-side filtering + handle backend authorization failures)."
+        },
+        {
+          "path": "frontend/src/routes.tsx",
+          "operation": "modify",
+          "description": "Register and link the flights browse/details routes for passengers, flights manage routes for staff, and briefing routes for crew so no created pages are orphaned."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Implement points-based booking flow for passengers with seat and points validation messaging, and booking history + booking detail views.",
+      "acceptanceCriteria": [
+        "Booking fails with a clear English message if points are insufficient or the flight is full/cancelled/unpublished.",
+        "On successful booking, points are deducted and a booking record is created and visible in the passenger dashboard.",
+        "Seats remaining decreases appropriately and cannot go below zero even under repeated attempts.",
+        "Passengers can view a list of their bookings and open a booking detail view."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useBookings.ts",
+          "operation": "create",
+          "description": "Add React Query hooks for passenger booking list/detail and a mutation to book a flight using points (calling the backend capability). Convert backend failures into friendly English messages and provide retry affordances."
+        },
+        {
+          "path": "frontend/src/pages/passenger/MyBookingsPage.tsx",
+          "operation": "create",
+          "description": "Create passenger booking history list with statuses and ability to open a booking detail view; handle loading/empty/error states."
+        },
+        {
+          "path": "frontend/src/pages/passenger/BookingDetailsPage.tsx",
+          "operation": "create",
+          "description": "Create booking detail page showing booking status, flight reference, and booking timestamp in a readable format."
+        },
+        {
+          "path": "frontend/src/components/bookings/BookFlightCard.tsx",
+          "operation": "create",
+          "description": "Create a booking UI component used from flight details: shows points cost (if provided by backend capability), current points balance, and a Book button. Validate prerequisites client-side and show clear English errors on failure."
+        },
+        {
+          "path": "frontend/src/pages/passenger/FlightDetailsPage.tsx",
+          "operation": "modify",
+          "description": "Wire BookFlightCard into the passenger flight details page and ensure successful booking triggers refetch of flights (seats) and user profile (points)."
+        },
+        {
+          "path": "frontend/src/routes.tsx",
+          "operation": "modify",
+          "description": "Register My Bookings and Booking Details routes and link them from passenger navigation and dashboard quick links."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Provide staff UI to adjust points (manual with required reason) and run monthly/bulk awards with an audit-style review UI; show passenger points balance (and optional history).",
+      "acceptanceCriteria": [
+        "Staff UI supports searching/selecting users and applying manual point adjustments with required reason text.",
+        "Staff UI supports a monthly/bulk award flow with confirmation and summary of affected users and total points granted.",
+        "Backend stores an immutable audit record for each points change and exposes it to staff for review.",
+        "Passengers can view their current points balance (and optionally a read-only history list)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/usePoints.ts",
+          "operation": "create",
+          "description": "Add hooks/mutations for staff point adjustments and bulk/monthly awarding (calling the backend capability) and for reading current user points from the caller profile. Ensure validation and friendly error handling."
+        },
+        {
+          "path": "frontend/src/pages/staff/PointsManagePage.tsx",
+          "operation": "create",
+          "description": "Create staff points management page with: user search/selection, add/subtract points form (reason required), and a bulk/monthly award flow with confirmation + summary. Guard staff-only access and handle authorization errors with an English message."
+        },
+        {
+          "path": "frontend/src/components/points/PointsAdjustmentForm.tsx",
+          "operation": "create",
+          "description": "Create a form component for manual point adjustments with required reason, amount validation, and clear success/error states."
+        },
+        {
+          "path": "frontend/src/components/points/BulkAwardDialog.tsx",
+          "operation": "create",
+          "description": "Create a dialog for monthly/bulk points push that previews affected users, requires confirmation, and displays a summary (count and total points granted) after completion."
+        },
+        {
+          "path": "frontend/src/components/points/PointsBalanceBadge.tsx",
+          "operation": "create",
+          "description": "Create a small UI component to display the current user points balance prominently and consistently across dashboards/topbar."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "modify",
+          "description": "Render PointsBalanceBadge for authenticated users where appropriate (passengers always; staff/crew optional) and ensure it updates after mutations via query invalidation."
+        },
+        {
+          "path": "frontend/src/routes.tsx",
+          "operation": "modify",
+          "description": "Register the staff points route and link it from the staff navigation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Implement staff UI for assigning crew to flights by role and crew UI to view assigned flights and briefings only.",
+      "acceptanceCriteria": [
+        "Staff can assign/remove crew for a flight, and assignments are persisted.",
+        "Assignment UI prevents assigning users whose role is incompatible (e.g., passenger cannot be assigned as pilot).",
+        "Crew dashboard lists assigned flights and allows opening a flight details page with the flight plan/briefing.",
+        "Crew cannot view other crew members’ private account info beyond what is necessary for the roster display (if shown)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useCrewAssignments.ts",
+          "operation": "create",
+          "description": "Add hooks for loading assignable crew lists and flight assignments, plus mutations to assign/remove crew for a flight (calling the backend capability). Ensure UI-side role compatibility checks and graceful handling of backend authorization failures."
+        },
+        {
+          "path": "frontend/src/pages/staff/CrewAssignmentPage.tsx",
+          "operation": "create",
+          "description": "Create staff page to assign/remove pilots/cabin/ground crew to a selected flight; prevent selecting incompatible roles in the UI and show clear English validation errors."
+        },
+        {
+          "path": "frontend/src/components/crew/CrewPicker.tsx",
+          "operation": "create",
+          "description": "Create a reusable picker for selecting crew by role with minimal displayed info (e.g., display name only) to avoid exposing private account details."
+        },
+        {
+          "path": "frontend/src/pages/crew/AssignedFlightsPage.tsx",
+          "operation": "create",
+          "description": "Create crew page listing only assigned flights with links to briefing/details. Handle empty state (no assignments) with a friendly English message."
+        },
+        {
+          "path": "frontend/src/pages/crew/CrewDashboard.tsx",
+          "operation": "modify",
+          "description": "Wire AssignedFlightsPage summary into the crew dashboard and ensure it never displays flights not assigned to the current crew member."
+        },
+        {
+          "path": "frontend/src/routes.tsx",
+          "operation": "modify",
+          "description": "Register crew assignment routes for staff and assigned flights/briefing routes for crew; add navigation links in the role nav."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Create a passenger helpdesk ticketing UI with ticket creation and threaded replies; staff can view all tickets, filter by status, reply, and set status.",
+      "acceptanceCriteria": [
+        "Passengers can create a ticket and view only their own tickets and ticket thread.",
+        "Staff can view all tickets, filter by status, and reply; passengers can reply to their own tickets.",
+        "Ticket status changes are persisted and visible to the passenger.",
+        "All ticket and reply text is displayed in English UI labels and messages."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useHelpdesk.ts",
+          "operation": "create",
+          "description": "Add React Query hooks for listing tickets (passenger and staff), getting ticket details, creating tickets, replying, and updating status (calling the backend capability). Ensure clear English error handling for unauthorized access and failures."
+        },
+        {
+          "path": "frontend/src/pages/passenger/HelpdeskMyTicketsPage.tsx",
+          "operation": "create",
+          "description": "Create passenger helpdesk page to create new tickets and list existing tickets with status. Ensure passengers can only access their own data and handle authorization failures gracefully."
+        },
+        {
+          "path": "frontend/src/pages/passenger/HelpdeskTicketDetailsPage.tsx",
+          "operation": "create",
+          "description": "Create passenger ticket detail page showing category/subject/description and a reply thread with timestamps and author role; allow passenger replies when allowed."
+        },
+        {
+          "path": "frontend/src/pages/staff/HelpdeskAllTicketsPage.tsx",
+          "operation": "create",
+          "description": "Create staff helpdesk queue with status filter (open/pending/closed), ability to open ticket details, reply, and change status. Guard staff-only access."
+        },
+        {
+          "path": "frontend/src/components/helpdesk/TicketForm.tsx",
+          "operation": "create",
+          "description": "Create a ticket creation form (category, subject, description) with validation and inline English error messages."
+        },
+        {
+          "path": "frontend/src/components/helpdesk/TicketThread.tsx",
+          "operation": "create",
+          "description": "Create a threaded reply UI with clear author labeling (Passenger/Staff) and timestamps; include loading/empty/error states."
+        },
+        {
+          "path": "frontend/src/routes.tsx",
+          "operation": "modify",
+          "description": "Register passenger and staff helpdesk routes and link them from the corresponding role navigation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Apply a cohesive Air New Zealand-inspired dark theme with fern accents, consistent components, and accessible UI states; wire generated images into the UI as static assets.",
+      "acceptanceCriteria": [
+        "All primary screens (auth, passenger, staff, crew, helpdesk) follow one consistent theme and component style.",
+        "Theme is predominantly dark but uses lighter panels/sections so it is not “fully black”.",
+        "Buttons, forms, tables, and cards have consistent spacing, typography, and hover/focus styles.",
+        "App includes clearly designed empty states and error states with non-technical English messages."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Create global styles and CSS variables for a black-forward (not fully black) theme: dark neutrals, lighter panels, high-contrast typography, accessible focus rings, and fern-accent color tokens. Apply a subtle background using the generated pattern asset at frontend/public/assets/generated/fern-pattern.dim_2048x2048.png."
+        },
+        {
+          "path": "frontend/public/assets/generated/fern-pattern.dim_2048x2048.png",
+          "operation": "create",
+          "description": "Add the generated asset file to the repo at the exact path frontend/public/assets/generated/fern-pattern.dim_2048x2048.png so it can be referenced by the theme/background."
+        },
+        {
+          "path": "frontend/public/assets/generated/airnz-style-mark.dim_512x512.png",
+          "operation": "create",
+          "description": "Add the generated asset file to the repo at the exact path frontend/public/assets/generated/airnz-style-mark.dim_512x512.png for use in the app topbar/login screens."
+        },
+        {
+          "path": "frontend/public/assets/generated/dashboard-hero.dim_1600x600.png",
+          "operation": "create",
+          "description": "Add the generated asset file to the repo at the exact path frontend/public/assets/generated/dashboard-hero.dim_1600x600.png for use in dashboard hero/banner sections."
+        },
+        {
+          "path": "frontend/src/components/layout/BrandHeader.tsx",
+          "operation": "create",
+          "description": "Create a reusable brand header/topbar section that displays the logo mark (frontend/public/assets/generated/airnz-style-mark.dim_512x512.png) and optionally a hero/banner (frontend/public/assets/generated/dashboard-hero.dim_1600x600.png) on dashboard landing pages."
+        },
+        {
+          "path": "frontend/src/components/ui/EmptyState.tsx",
+          "operation": "create",
+          "description": "Create a consistent empty-state component (English text, optional action) used across flights/bookings/helpdesk pages to avoid blank screens and enforce consistent styling."
+        },
+        {
+          "path": "frontend/src/components/ui/ErrorState.tsx",
+          "operation": "create",
+          "description": "Create a consistent error-state component with friendly English messages and a retry button where applicable."
+        },
+        {
+          "path": "frontend/src/components/ui/LoadingState.tsx",
+          "operation": "create",
+          "description": "Create a consistent loading-state component/skeleton pattern used across all pages during network calls."
+        },
+        {
+          "path": "frontend/src/components/layout/AppLayout.tsx",
+          "operation": "modify",
+          "description": "Apply the theme consistently via shared layout structure (panels/cards, spacing) and include the fern-pattern background treatment without making pages fully black."
+        },
+        {
+          "path": "frontend/src/pages/passenger/PassengerDashboard.tsx",
+          "operation": "modify",
+          "description": "Add a themed hero/banner section using frontend/public/assets/generated/dashboard-hero.dim_1600x600.png and ensure accessible contrast for text and buttons."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Add consistent validation, loading, and error handling across all flows to prevent blank screens and provide user-friendly English messages.",
+      "acceptanceCriteria": [
+        "All create/edit flows (users, flights, bookings, points, tickets) validate required fields and show inline errors.",
+        "API failures show a non-crashing error UI and allow retry where appropriate.",
+        "Unauthorized API calls return a clear authorization error; frontend redirects or blocks actions appropriately.",
+        "No blank pages on navigation; app always renders a valid screen with loading/error/empty handling."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/utils/errors.ts",
+          "operation": "create",
+          "description": "Add shared helpers to normalize backend failures (including authorization traps) into friendly English messages and to detect authorization-related errors for redirect/guard behavior."
+        },
+        {
+          "path": "frontend/src/components/auth/RoleGuard.tsx",
+          "operation": "modify",
+          "description": "Enhance the guard to catch and display authorization failures consistently, then redirect to a safe route with an English explanation."
+        },
+        {
+          "path": "frontend/src/hooks/useFlights.ts",
+          "operation": "modify",
+          "description": "Ensure all flight queries/mutations expose loading/error states, perform basic client-side validation before mutations, and invalidate relevant queries on success."
+        },
+        {
+          "path": "frontend/src/hooks/useBookings.ts",
+          "operation": "modify",
+          "description": "Ensure booking mutation validates prerequisites, shows clear English failure reasons, and prevents duplicate submissions while loading."
+        },
+        {
+          "path": "frontend/src/hooks/usePoints.ts",
+          "operation": "modify",
+          "description": "Ensure points forms enforce required reason text, numeric bounds, confirmation for destructive actions, and consistent error/success UI."
+        },
+        {
+          "path": "frontend/src/hooks/useHelpdesk.ts",
+          "operation": "modify",
+          "description": "Ensure ticket creation/reply/status flows validate required fields, display non-technical English errors, and keep the UI responsive with optimistic-safe refetch patterns."
+        },
+        {
+          "path": "frontend/src/pages/staff/FlightsManagePage.tsx",
+          "operation": "modify",
+          "description": "Integrate LoadingState/ErrorState/EmptyState patterns so the page never renders blank during fetches or failures; ensure edit/create validation is visible inline."
+        },
+        {
+          "path": "frontend/src/pages/passenger/FlightsBrowsePage.tsx",
+          "operation": "modify",
+          "description": "Add resilient handling for empty results, fetch failures, and loading; ensure filters validate inputs and do not crash on malformed values."
+        },
+        {
+          "path": "frontend/src/pages/passenger/HelpdeskTicketDetailsPage.tsx",
+          "operation": "modify",
+          "description": "Add robust thread rendering with loading/error/empty states and prevent unauthorized replies from silently failing (show an English message)."
+        }
+      ]
+    }
+  ]
+}

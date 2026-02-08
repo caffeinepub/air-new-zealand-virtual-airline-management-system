@@ -1,0 +1,154 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-08T09:35:27.583Z",
+  "summary": "Diff adds a Motoko backend actor plus a TanStack Router/React frontend implementing Internet Identity login, passenger self-registration, basic staff-only flight creation, passenger flight browsing/details with a points-based booking UI (500 points), and passenger/staff helpdesk/points management page shells/components. However, several core requirements are either not evidenced or appear only partially implemented (admin bootstrap + staff user/crew management, publish/unpublish & aircraft fields, seat-remaining correctness, points ledger with monthly bulk awards, crew assignment & crew dashboard, staff helpdesk reply/status flows, and route guarding/error redirects). Diff also introduces an unrequested URL secret-token based access-control initialization mechanism.",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "First ever registration results in a staff/admin account; subsequent registrations default to passenger accounts unless created by staff. Staff can create additional staff/crew accounts; passengers cannot self-assign elevated roles; crew cannot access staff-only operations.",
+      "reason": "Backend shows only `registerPassenger(name)` and an admin check for `createFlightData`, but no evidence of: first-user bootstrap to admin, staff-created user/crew accounts, or explicit role types/operations for pilot/cabin/ground. Frontend role handling appears binary (admin vs passenger) with no crew role routes shown.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useCurrentUser.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/RoleNav.tsx",
+        "frontend/src/components/auth/ProfileSetupModal.tsx"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Role-based dashboards for passenger, staff, and crew with post-login redirect to the correct dashboard; protected routes that block direct URL access with redirect and English error.",
+      "reason": "Redirect logic only distinguishes `admin` vs non-admin and routes only show passenger/staff sections in the truncated snippet; no evidence of a crew dashboard/routes or explicit route guards/redirect-with-error on unauthorized access.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/RoleNav.tsx",
+        "frontend/src/hooks/useCurrentUser.ts"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Flights management must support create, edit, publish/unpublish, cancel; include aircraft (text), seat capacity, and flight plan/briefing; passengers browse only published & non-cancelled flights; list supports filtering and shows remaining seats.",
+      "reason": "Backend `Flight` type lacks an `aircraft` field and there is no evidence of publish/unpublish or edit operations; only `createFlightData` is shown. Frontend `FlightCard` displays total capacity only (not remaining seats). Filtering is not evidenced in provided snippets.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/components/flights/FlightCard.tsx",
+        "frontend/src/components/flights/FlightForm.tsx"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Booking with points must validate points and seat availability, create booking record, decrement remaining capacity safely, and provide booking history and booking detail views.",
+      "reason": "Backend booking logic is truncated; only a fixed points check (500) is visible, with no evidence of seat availability checks, published/unpublished/cancelled validation, or atomic capacity decrement. Frontend includes booking pages/components, but backend evidence for booking list/detail APIs is not shown.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/components/bookings/BookFlightCard.tsx",
+        "frontend/src/App.tsx"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Staff-controlled points system with manual add/subtract (required reason), monthly/bulk award flow, and an immutable audit ledger exposed to staff; passengers can view balance (optionally history).",
+      "reason": "Backend defines `PointsTransaction` and `pointsLedger`, but no functions for manual adjustments, monthly/bulk award, or exposing ledger are shown in the provided snippet. Frontend includes a manual adjustment form, but no bulk/monthly flow is evidenced.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/components/points/PointsAdjustmentForm.tsx",
+        "frontend/src/components/points/PointsBalanceBadge.tsx"
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "requirement": "Crew assignment: staff can assign/remove pilots/cabin/ground crew to flights (role-compatibility enforced); crew can view only assigned flights including briefing.",
+      "reason": "No crew assignment types/APIs or UI are evidenced. Backend has no assignment structures in the visible portion and frontend has no crew routes/navigation.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/RoleNav.tsx"
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "requirement": "Helpdesk ticketing: passengers create/view their tickets and thread; staff view all tickets, filter by status, reply, and set status; threaded replies include timestamps and author role.",
+      "reason": "Backend defines `Ticket`/`Reply` types and storage maps, and frontend has ticket form/thread components, but no backend APIs for creating tickets, listing (per-user vs all), replying, filtering, or setting status are evidenced in the provided backend snippet.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/components/helpdesk/TicketForm.tsx",
+        "frontend/src/components/helpdesk/TicketThread.tsx",
+        "frontend/src/App.tsx"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "Air New Zealand-inspired cohesive theme including subtle fern motif background pattern and required images (fern pattern, logo mark, dashboard hero).",
+      "reason": "Frontend references the logo asset, but there is no evidence of the fern motif background usage or the dashboard hero image usage in the provided snippets. (Also cannot confirm the image files exist because omitted files are not shown.)",
+      "evidence": [
+        "frontend/src/components/layout/BrandHeader.tsx"
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "requirement": "Robust validation/error handling: inline form validation, non-crashing error UI with retry for API failures, unauthorized API calls produce clear errors and frontend redirects/blocks actions; no blank pages.",
+      "reason": "Some UI error/loading components exist, but there is no evidence of consistent route-level guards/redirects for unauthorized access, nor comprehensive backend authorization coverage across privileged operations (many privileged operations are not shown).",
+      "evidence": [
+        "frontend/src/components/common/ErrorState.tsx",
+        "frontend/src/components/common/LoadingState.tsx",
+        "backend/main.mo",
+        "frontend/src/App.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "URL secret parameter-based access control initialization (`caffeineAdminToken`) used to initialize backend access control",
+      "reason": "BuildRequest explicitly constrains auth to Internet Identity principals and backend authorization checks; introducing an additional secret token passed via URL is not requested and may conflict with the intended security model.",
+      "evidence": [
+        "frontend/src/hooks/useActor.ts"
+      ]
+    }
+  ],
+  "confidence": 0.74,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/auth/LoginButton.tsx",
+    "frontend/src/components/auth/ProfileSetupModal.tsx",
+    "frontend/src/components/bookings/BookFlightCard.tsx",
+    "frontend/src/components/common/EmptyState.tsx",
+    "frontend/src/components/common/ErrorState.tsx",
+    "frontend/src/components/common/LoadingState.tsx",
+    "frontend/src/components/flights/FlightCard.tsx",
+    "frontend/src/components/flights/FlightForm.tsx",
+    "frontend/src/components/helpdesk/TicketForm.tsx",
+    "frontend/src/components/helpdesk/TicketThread.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/components/layout/BrandHeader.tsx",
+    "frontend/src/components/layout/RoleNav.tsx",
+    "frontend/src/components/points/PointsAdjustmentForm.tsx",
+    "frontend/src/components/points/PointsBalanceBadge.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useCurrentUser.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/LoginPage.tsx",
+    "frontend/src/pages/passenger/BookingDetailsPage.tsx",
+    "frontend/src/pages/passenger/FlightDetailsPage.tsx",
+    "frontend/src/pages/passenger/FlightsBrowsePage.tsx",
+    "frontend/src/pages/passenger/HelpdeskMyTicketsPage.tsx",
+    "frontend/src/pages/passenger/HelpdeskTicketDetailsPage.tsx",
+    "frontend/src/pages/passenger/MyBookingsPage.tsx",
+    "frontend/src/pages/passenger/PassengerDashboard.tsx",
+    "frontend/src/pages/staff/FlightsManagePage.tsx",
+    "frontend/src/pages/staff/HelpdeskAllTicketsPage.tsx",
+    "frontend/src/pages/staff/PointsManagePage.tsx",
+    "frontend/src/pages/staff/StaffDashboard.tsx",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Role-based virtual airline management web app themed for Air New Zealand: passengers register, earn/use points to book flights; staff manage flights and crew accounts; crew view assigned flights/flight plans; secured with JWT and strict role-based access with role-based frontend dashboards. Includes admin-controlled monthly/manual points management and a passenger helpdesk, with a professional Air New Zealand-inspired UI (not fully black).",
+  "architectural_notes": [
+    "Use JWT-secured APIs for all critical operations.",
+    "Enforce strict role-based access control so passengers cannot access staff pages or self-elevate roles.",
+    "Bootstrap flow: first staff member created during initial registration; subsequent staff create crew accounts via staff dashboard.",
+    "Frontend must redirect users to the correct dashboard based on role after login."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "imageRequirements": "## Required Images\n- Air New Zealand-inspired fern motif background pattern, subtle and dark (fern-pattern.dim_2048x2048.png)\n- Minimal black-forward airline-style app logo mark (airnz-style-mark.dim_512x512.png)\n- Wide dashboard hero/banner with dark neutral palette and fern accents (dashboard-hero.dim_1600x600.png)",
+  "existing_features": [
+    {
+      "id": "feature-implement-role-based-user-accounts-and-authentication-suitable-for-the-internet-computer-passengers-can-self-register-the-very-first-registered-user-bootstraps-as-a-staff-admin-user-staff-can-create-additional-staff-crew-accounts-pilot-cabin-crew-ground-crew-enforce-that-passengers-cannot-self-assign-elevated-roles-or-access-staff-crew-only-data-or-pages",
+      "title": "Implement role-based user accounts and authentication suitable for the Internet Computer: passengers can self-register; the very first registered user bootstraps as a staff/admin user; staff can create additional staff/crew accounts (pilot, cabin crew, ground crew). Enforce that passengers cannot self-assign elevated roles or access staff/crew-only data or pages.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-role-based-dashboards-and-navigation-flows-passenger-dashboard-browse-flights-book-using-points-view-bookings-staff-dashboard-manage-flights-manage-users-crew-assign-crew-manage-points-view-helpdesk-and-crew-dashboard-view-assigned-flights-and-flight-plans-implement-post-login-redirect-to-the-correct-dashboard-based-on-role",
+      "title": "Create role-based dashboards and navigation flows: passenger dashboard (browse flights, book using points, view bookings), staff dashboard (manage flights, manage users/crew, assign crew, manage points, view helpdesk), and crew dashboard (view assigned flights and flight plans). Implement post-login redirect to the correct dashboard based on role.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-flights-management-staff-can-create-edit-publish-unpublish-and-cancel-flights-with-fields-including-flight-number-origin-destination-departure-arrival-time-aircraft-text-seat-capacity-and-a-flight-plan-briefing-section-public-passengers-can-browse-published-flights-with-search-filter-e-g-route-date",
+      "title": "Implement flights management: staff can create, edit, publish/unpublish, and cancel flights with fields including flight number, origin, destination, departure/arrival time, aircraft (text), seat capacity, and a flight plan/briefing section. Public/passengers can browse published flights with search/filter (e.g., route, date).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-booking-with-points-passengers-can-book-seats-on-published-flights-paying-from-their-points-balance-validate-sufficient-points-and-seat-availability-generate-a-booking-record-and-decrement-remaining-capacity-allow-passengers-to-view-their-booking-history-and-booking-details",
+      "title": "Implement booking with points: passengers can book seats on published flights, paying from their points balance; validate sufficient points and seat availability; generate a booking record and decrement remaining capacity; allow passengers to view their booking history and booking details.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-staff-controlled-points-system-that-replaces-augments-discord-activity-points-staff-can-manually-adjust-points-per-member-add-subtract-with-a-required-reason-and-can-run-a-monthly-points-push-bulk-award-that-applies-a-configured-amount-to-selected-users-or-all-passengers-track-a-points-ledger-audit-trail-for-changes-who-changed-when-amount-reason-method-manual-monthly",
+      "title": "Implement a staff-controlled points system that replaces/augments Discord activity points: staff can manually adjust points per member (add/subtract with a required reason), and can run a monthly points push (bulk award) that applies a configured amount to selected users or all passengers. Track a points ledger/audit trail for changes (who changed, when, amount, reason, method: manual/monthly).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-passenger-helpdesk-ticketing-module-passengers-can-create-support-tickets-category-subject-description-and-see-their-ticket-list-status-staff-can-view-all-tickets-reply-and-set-status-open-pending-closed-include-an-internal-comment-reply-thread-per-ticket-with-timestamps-and-author-role",
+      "title": "Add a passenger helpdesk (ticketing) module: passengers can create support tickets (category, subject, description) and see their ticket list/status; staff can view all tickets, reply, and set status (open/pending/closed). Include an internal comment/reply thread per ticket with timestamps and author role.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-cohesive-professional-air-new-zealand-inspired-visual-theme-black-forward-but-not-fully-black-use-dark-neutrals-generous-whitespace-high-contrast-typography-and-subtle-fern-inspired-accents-patterns-ensure-consistent-styling-across-all-pages-and-components-ensure-accessibility-readable-contrast-and-polished-ui-states-loading-empty-error",
+      "title": "Apply a cohesive, professional Air New Zealand-inspired visual theme (black-forward but not fully black): use dark neutrals, generous whitespace, high-contrast typography, and subtle fern-inspired accents/patterns; ensure consistent styling across all pages and components; ensure accessibility (readable contrast) and polished UI states (loading, empty, error).",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-robust-error-handling-and-validation-to-ensure-no-errors-in-normal-use-validate-all-form-inputs-show-user-friendly-english-error-messages-handle-loading-states-for-all-network-calls-and-prevent-unauthorized-operations-from-silently-failing",
+      "title": "Implement robust error handling and validation to ensure “no errors” in normal use: validate all form inputs, show user-friendly English error messages, handle loading states for all network calls, and prevent unauthorized operations from silently failing.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Role-based authentication/authorization with JWT, bootstrap first staff user, and role-based dashboard redirects (passenger/staff/crew)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Passenger features: registration/login, browse flights, book seats using points balance",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Staff dashboard: create/manage flights and assign appropriate crew to flights",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Crew accounts and portal: staff can create crew (pilots/cabin/ground); crew can log in to view assigned flights and review flight plans",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Points system: replace/augment Discord-earned points with admin/staff ability to award points monthly and manually per member",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Passenger helpdesk module (support/ticketing)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Air New Zealand themed professional UI (dark/black-forward but not fully black)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Implement crew assignment: staff can assign pilots/cabin/ground crew users to flights (by role); crew members can log in and view only flights they are assigned to, including the flight plan/briefing content.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Air New Zealand Virtual Airline Management System",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

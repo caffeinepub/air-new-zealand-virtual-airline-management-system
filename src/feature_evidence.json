@@ -1,0 +1,183 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-implement-role-based-user-accounts-and-authentication-suitable-for-the-internet-computer-passengers-can-self-register-the-very-first-registered-user-bootstraps-as-a-staff-admin-user-staff-can-create-additional-staff-crew-accounts-pilot-cabin-crew-ground-crew-enforce-that-passengers-cannot-self-assign-elevated-roles-or-access-staff-crew-only-data-or-pages",
+      "featureTitle": "Implement role-based user accounts and authentication suitable for the Internet Computer: passengers can self-register; the very first registered user bootstraps as a staff/admin user; staff can create additional staff/crew accounts (pilot, cabin crew, ground crew). Enforce that passengers cannot self-assign elevated roles or access staff/crew-only data or pages.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/auth/LoginButton.tsx",
+        "frontend/src/components/auth/ProfileSetupModal.tsx",
+        "frontend/src/hooks/useCurrentUser.ts",
+        "frontend/src/pages/LoginPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-create-role-based-dashboards-and-navigation-flows-passenger-dashboard-browse-flights-book-using-points-view-bookings-staff-dashboard-manage-flights-manage-users-crew-assign-crew-manage-points-view-helpdesk-and-crew-dashboard-view-assigned-flights-and-flight-plans-implement-post-login-redirect-to-the-correct-dashboard-based-on-role",
+      "featureTitle": "Create role-based dashboards and navigation flows: passenger dashboard (browse flights, book using points, view bookings), staff dashboard (manage flights, manage users/crew, assign crew, manage points, view helpdesk), and crew dashboard (view assigned flights and flight plans). Implement post-login redirect to the correct dashboard based on role.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/AppLayout.tsx",
+        "frontend/src/components/layout/RoleNav.tsx",
+        "frontend/src/pages/passenger/PassengerDashboard.tsx",
+        "frontend/src/pages/staff/StaffDashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-flights-management-staff-can-create-edit-publish-unpublish-and-cancel-flights-with-fields-including-flight-number-origin-destination-departure-arrival-time-aircraft-text-seat-capacity-and-a-flight-plan-briefing-section-public-passengers-can-browse-published-flights-with-search-filter-e-g-route-date",
+      "featureTitle": "Implement flights management: staff can create, edit, publish/unpublish, and cancel flights with fields including flight number, origin, destination, departure/arrival time, aircraft (text), seat capacity, and a flight plan/briefing section. Public/passengers can browse published flights with search/filter (e.g., route, date).",
+      "files": [
+        "frontend/src/components/flights/FlightForm.tsx",
+        "frontend/src/pages/passenger/FlightDetailsPage.tsx",
+        "frontend/src/pages/passenger/FlightsBrowsePage.tsx",
+        "frontend/src/pages/staff/FlightsManagePage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-booking-with-points-passengers-can-book-seats-on-published-flights-paying-from-their-points-balance-validate-sufficient-points-and-seat-availability-generate-a-booking-record-and-decrement-remaining-capacity-allow-passengers-to-view-their-booking-history-and-booking-details",
+      "featureTitle": "Implement booking with points: passengers can book seats on published flights, paying from their points balance; validate sufficient points and seat availability; generate a booking record and decrement remaining capacity; allow passengers to view their booking history and booking details.",
+      "files": [
+        "frontend/src/components/bookings/BookFlightCard.tsx",
+        "frontend/src/pages/passenger/BookingDetailsPage.tsx",
+        "frontend/src/pages/passenger/FlightDetailsPage.tsx",
+        "frontend/src/pages/passenger/MyBookingsPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-a-staff-controlled-points-system-that-replaces-augments-discord-activity-points-staff-can-manually-adjust-points-per-member-add-subtract-with-a-required-reason-and-can-run-a-monthly-points-push-bulk-award-that-applies-a-configured-amount-to-selected-users-or-all-passengers-track-a-points-ledger-audit-trail-for-changes-who-changed-when-amount-reason-method-manual-monthly",
+      "featureTitle": "Implement a staff-controlled points system that replaces/augments Discord activity points: staff can manually adjust points per member (add/subtract with a required reason), and can run a monthly points push (bulk award) that applies a configured amount to selected users or all passengers. Track a points ledger/audit trail for changes (who changed, when, amount, reason, method: manual/monthly).",
+      "files": [
+        "frontend/src/components/layout/AppLayout.tsx",
+        "frontend/src/components/points/PointsAdjustmentForm.tsx",
+        "frontend/src/components/points/PointsBalanceBadge.tsx",
+        "frontend/src/pages/staff/PointsManagePage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-passenger-helpdesk-ticketing-module-passengers-can-create-support-tickets-category-subject-description-and-see-their-ticket-list-status-staff-can-view-all-tickets-reply-and-set-status-open-pending-closed-include-an-internal-comment-reply-thread-per-ticket-with-timestamps-and-author-role",
+      "featureTitle": "Add a passenger helpdesk (ticketing) module: passengers can create support tickets (category, subject, description) and see their ticket list/status; staff can view all tickets, reply, and set status (open/pending/closed). Include an internal comment/reply thread per ticket with timestamps and author role.",
+      "files": [
+        "frontend/src/components/helpdesk/TicketForm.tsx",
+        "frontend/src/components/helpdesk/TicketThread.tsx",
+        "frontend/src/pages/passenger/HelpdeskMyTicketsPage.tsx",
+        "frontend/src/pages/passenger/HelpdeskTicketDetailsPage.tsx",
+        "frontend/src/pages/staff/HelpdeskAllTicketsPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-7"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-apply-a-cohesive-professional-air-new-zealand-inspired-visual-theme-black-forward-but-not-fully-black-use-dark-neutrals-generous-whitespace-high-contrast-typography-and-subtle-fern-inspired-accents-patterns-ensure-consistent-styling-across-all-pages-and-components-ensure-accessibility-readable-contrast-and-polished-ui-states-loading-empty-error",
+      "featureTitle": "Apply a cohesive, professional Air New Zealand-inspired visual theme (black-forward but not fully black): use dark neutrals, generous whitespace, high-contrast typography, and subtle fern-inspired accents/patterns; ensure consistent styling across all pages and components; ensure accessibility (readable contrast) and polished UI states (loading, empty, error).",
+      "files": [
+        "frontend/src/components/layout/AppLayout.tsx",
+        "frontend/src/components/layout/BrandHeader.tsx",
+        "frontend/src/index.css",
+        "frontend/src/pages/passenger/PassengerDashboard.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-8"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-robust-error-handling-and-validation-to-ensure-no-errors-in-normal-use-validate-all-form-inputs-show-user-friendly-english-error-messages-handle-loading-states-for-all-network-calls-and-prevent-unauthorized-operations-from-silently-failing",
+      "featureTitle": "Implement robust error handling and validation to ensure “no errors” in normal use: validate all form inputs, show user-friendly English error messages, handle loading states for all network calls, and prevent unauthorized operations from silently failing.",
+      "files": [
+        "frontend/src/pages/passenger/FlightsBrowsePage.tsx",
+        "frontend/src/pages/passenger/HelpdeskTicketDetailsPage.tsx",
+        "frontend/src/pages/staff/FlightsManagePage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-9"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
